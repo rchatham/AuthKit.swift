@@ -6,7 +6,7 @@ import AuthKit
 enum TestServerConfiguration {
     /// Base URL for the test authentication server
     static var baseURL: URL {
-        URL(string: "https://auth.reidchatham.com/api")!
+        URL(string: "https://auth.reidchatham.com")!
     }
 
     /// Endpoint configuration for the test server

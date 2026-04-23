@@ -5,7 +5,7 @@ import Foundation
 enum TestServerConfiguration {
     /// Base URL for the test server
     static var baseURL: URL {
-        URL(string: "https://auth.reidchatham.com/api")!
+        URL(string: "https://auth.reidchatham.com")!
     }
 
     /// Endpoints compatible with the test server

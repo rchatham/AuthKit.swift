@@ -8,7 +8,7 @@ The CLI tool is the quickest way to test AuthKit functionality:
 
 ```bash
 cd Examples/AuthCLI
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 swift run AuthCLI
 ```
 
@@ -16,7 +16,7 @@ swift run AuthCLI
 ```
 🔐 AuthKit CLI Tool - Configuration
 ========================================
-✅ Using AUTH_SERVER_URL from environment: https://auth.reidchatham.com/api
+✅ Using AUTH_SERVER_URL from environment: https://auth.reidchatham.com
 ✅ Using Ruby auth server endpoints (default)
 
 🔐 AuthKit CLI Tool
@@ -72,7 +72,7 @@ struct AuthTest {
         
         // Configure for Ruby server
         let config = AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: URL(string: "https://auth.reidchatham.com")!,
             endpoints: .rubyServer
         )
         let authClient = AuthClient(config: config)
@@ -135,7 +135,7 @@ import AuthKit
 struct MyAuthApp: App {
     @StateObject private var authManager = AuthManager(
         client: AuthClient(config: AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: URL(string: "https://auth.reidchatham.com")!,
             endpoints: .rubyServer
         ))
     )
@@ -405,7 +405,7 @@ import AuthKit
 public func configure(_ app: Application) throws {
     // Configure AuthKit
     app.authClient = AuthClient(config: AuthConfig(
-        baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+        baseURL: URL(string: "https://auth.reidchatham.com")!,
         endpoints: .rubyServer
     ))
     
@@ -504,7 +504,7 @@ If you want to use the Ruby auth server from React Native:
 // AuthService.js
 class AuthService {
   constructor() {
-    this.baseURL = 'https://auth.reidchatham.com/api';
+    this.baseURL = 'https://auth.reidchatham.com';
     this.token = null;
   }
 
@@ -580,7 +580,7 @@ class MyAppAuthTests: XCTestCase {
         super.setUp()
         
         let config = AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: URL(string: "https://auth.reidchatham.com")!,
             endpoints: .rubyServer
         )
         authClient = AuthClient(config: config)

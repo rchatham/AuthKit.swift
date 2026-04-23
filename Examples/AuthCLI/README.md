@@ -42,11 +42,11 @@ swift build -c release
 swift run AuthCLI
 
 # Pre-configure with environment variables
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 swift run AuthCLI
 
 # Full configuration to skip all prompts
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 export AUTH_INTERACTIVE_CONFIG="false"
 swift run AuthCLI
 ```
@@ -69,7 +69,7 @@ Enter your authentication server URL: auth.reidchatham.com
 ✅ Using server: https://auth.reidchatham.com
 
 🔧 Configuration Complete!
-   Server: https://auth.reidchatham.com/api
+   Server: https://auth.reidchatham.com
    Login: /login
    Register: /register
    Refresh: /refresh
@@ -106,7 +106,7 @@ The CLI automatically detects and configures for different server types:
 
 #### Ruby Authentication Server (Default)
 ```bash
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 # Automatically uses Ruby server endpoints:
 # - Login: /login
 # - Register: /register
@@ -243,11 +243,11 @@ authcli> profile
 
 ```bash
 # Minimal configuration for Ruby server
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 swift run AuthCLI
 
 # Output:
-# ✅ Using AUTH_SERVER_URL from environment: https://auth.reidchatham.com/api
+# ✅ Using AUTH_SERVER_URL from environment: https://auth.reidchatham.com
 # ✅ Using Ruby auth server endpoints (default)
 #    💡 Set AUTH_INTERACTIVE_CONFIG=true to configure endpoints manually
 ```
@@ -316,7 +316,7 @@ Comprehensive error handling for:
 
 ```bash
 # Test against the included Ruby auth server
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 swift run AuthCLI
 
 # Test user registration
@@ -348,7 +348,7 @@ swift package show-dependencies
 #!/bin/bash
 
 # Set up environment
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 
 # Run CLI with input from file
 echo -e "register\ntestuser\ntest@example.com\npassword123\nTest\nUser\nquit" | swift run AuthCLI
@@ -435,7 +435,7 @@ swift package update
 **Network issues:**
 ```bash
 # Test server connectivity
-curl -I https://auth.reidchatham.com/api/health
+curl -I https://auth.reidchatham.com/health
 
 # Check DNS resolution
 nslookup auth.reidchatham.com

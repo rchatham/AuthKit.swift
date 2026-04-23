@@ -13,7 +13,7 @@ The CLI tool is the fastest way to understand AuthKit's capabilities and test yo
 cd Examples/AuthCLI
 
 # Set up environment
-export AUTH_SERVER_URL="https://auth.reidchatham.com/api"
+export AUTH_SERVER_URL="https://auth.reidchatham.com"
 
 # Run the interactive CLI
 swift run authcli
@@ -80,7 +80,7 @@ import AuthKit
 struct MyApp: App {
     @StateObject private var authManager = AuthManager(
         client: AuthClient(config: AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: URL(string: "https://auth.reidchatham.com")!,
             endpoints: .rubyServer  // For Ruby servers
         ))
     )
@@ -340,7 +340,7 @@ import AuthKit
 func configure(_ app: Application) throws {
     // Configure your auth client to validate against the auth server
     app.authClient = AuthClient(config: AuthConfig(
-        baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+        baseURL: URL(string: "https://auth.reidchatham.com")!,
         endpoints: .rubyServer
     ))
     
@@ -460,7 +460,7 @@ class AuthIntegrationTests: XCTestCase {
         super.setUp()
         
         let config = AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: URL(string: "https://auth.reidchatham.com")!,
             endpoints: .rubyServer
         )
         authClient = AuthClient(config: config)
@@ -719,7 +719,7 @@ If you have a React Native frontend but want to use the same auth server:
 
 ```javascript
 // AuthService.js - Use the same API endpoints as AuthKit
-const API_BASE = 'https://auth.reidchatham.com/api';
+const API_BASE = 'https://auth.reidchatham.com';
 
 export class AuthService {
   constructor() {

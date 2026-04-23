@@ -8,7 +8,7 @@ final class AuthKitServerCompatibilityTests: XCTestCase {
     override func setUp() {
         super.setUp()
         config = try! AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: TestServerConfiguration.baseURL,
             endpoints: TestServerConfiguration.endpoints,
             responseMapping: TestServerConfiguration.responseMapping
         )
@@ -25,7 +25,7 @@ final class AuthKitServerCompatibilityTests: XCTestCase {
     
     func testServerConnectivity() async throws {
         // Basic connectivity test - just check that we can reach the server
-        let url = URL(string: "https://auth.reidchatham.com/api/health")!
+        let url = URL(string: "https://auth.reidchatham.com/health")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.timeoutInterval = 10.0

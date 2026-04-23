@@ -1,7 +1,7 @@
 # AuthKit.swift Ruby Server Compatibility Test Report
 
 ## Server Information
-- **Base URL**: `https://auth.reidchatham.com/api`
+- **Base URL**: `https://auth.reidchatham.com`
 - **Server Type**: Ruby Authentication Server (matches OpenAPI spec)
 - **API Version**: 1.0.0
 - **Features**: Authentication, Email Verification, Password Reset, Admin Management, Rate Limiting, Metrics
@@ -26,7 +26,7 @@
 
 ```swift
 config = AuthConfig(
-    baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+    baseURL: URL(string: "https://auth.reidchatham.com")!,
     endpoints: .rubyServer
 )
 ```
@@ -94,7 +94,7 @@ AuthKit.swift is **fully compatible** with the Ruby authentication server at aut
 1. **Production Configuration**:
    ```swift
    let config = AuthConfig(
-       baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+       baseURL: URL(string: "https://auth.reidchatham.com")!,
        endpoints: .rubyServer
    )
    let authClient = AuthClient(config: config)

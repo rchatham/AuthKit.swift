@@ -25,7 +25,7 @@ import AuthKit
 
 // Initialize client for Ruby server
 let config = AuthConfig(
-    baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+    baseURL: URL(string: "https://auth.reidchatham.com")!,
     endpoints: .rubyServer
 )
 let authClient = AuthClient(config: config)
@@ -116,7 +116,7 @@ import AuthKit
 struct MyApp: App {
     @StateObject private var authManager = AuthManager(
         client: AuthClient(config: AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: URL(string: "https://auth.reidchatham.com")!,
             endpoints: .rubyServer
         ))
     )
@@ -647,7 +647,7 @@ import AuthKit
 func configure(_ app: Application) throws {
     // Configure AuthKit
     app.authClient = AuthClient(config: AuthConfig(
-        baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+        baseURL: URL(string: "https://auth.reidchatham.com")!,
         endpoints: .rubyServer
     ))
     
@@ -783,7 +783,7 @@ import AuthKit
 // Perfect server setup
 func setupPerfectServer() {
     let authClient = AuthClient(config: AuthConfig(
-        baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+        baseURL: URL(string: "https://auth.reidchatham.com")!,
         endpoints: .rubyServer
     ))
     
@@ -1683,7 +1683,7 @@ class AuthKitIntegrationTests: XCTestCase {
         super.setUp()
         
         let config = AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api")!,
+            baseURL: URL(string: "https://auth.reidchatham.com")!,
             endpoints: .rubyServer
         )
         authClient = AuthClient(config: config)
@@ -1691,7 +1691,7 @@ class AuthKitIntegrationTests: XCTestCase {
     
     func testLiveServerHealthCheck() async throws {
         // Test that we can reach the server
-        let url = URL(string: "https://auth.reidchatham.com/api/health")!
+        let url = URL(string: "https://auth.reidchatham.com/health")!
         let (_, response) = try await URLSession.shared.data(from: url)
         
         guard let httpResponse = response as? HTTPURLResponse else {

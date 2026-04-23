@@ -11,7 +11,7 @@ final class TestServerIntegrationTests: XCTestCase {
     override func setUp() {
         super.setUp()
         config = try! AuthConfig(
-            baseURL: URL(string: "https://auth.reidchatham.com/api/")!,
+            baseURL: TestServerConfiguration.baseURL,
             endpoints: TestServerConfiguration.endpoints,
             responseMapping: TestServerConfiguration.responseMapping
         )
@@ -54,7 +54,7 @@ final class TestServerIntegrationTests: XCTestCase {
     // MARK: - Basic Health Check Tests
 
     func testServerHealthCheck() async throws {
-        let url = URL(string: "https://auth.reidchatham.com/api/health")!
+        let url = URL(string: "https://auth.reidchatham.com/health")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
 
@@ -84,7 +84,7 @@ final class TestServerIntegrationTests: XCTestCase {
     }
 
     func testBasicServerCheck() async throws {
-        let url = URL(string: "https://auth.reidchatham.com/api/")!
+        let url = URL(string: "https://auth.reidchatham.com/")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
 
@@ -293,7 +293,7 @@ final class TestServerIntegrationTests: XCTestCase {
     // MARK: - Password and Security Feature Tests
 
     func testPasswordResetFlow() async throws {
-        let url = URL(string: "https://auth.reidchatham.com/api/forgot_password")!
+        let url = URL(string: "https://auth.reidchatham.com/forgot_password")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
