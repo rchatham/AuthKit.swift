@@ -430,7 +430,7 @@ struct AuthConfigurationView: View {
     
     private func saveConfiguration() {
         guard let url = URL(string: baseURL) else { return }
-        
+
         let endpoints = AuthEndpoints(
             login: loginEndpoint,
             register: registerEndpoint,
@@ -438,8 +438,19 @@ struct AuthConfigurationView: View {
             logout: logoutEndpoint,
             validate: validateEndpoint
         )
-        
-        let config = try! AuthConfig(baseURL: url, endpoints: endpoints)
+
+        let responseMapping: ResponseMappingConfiguration?
+        if useTestServerEndpoints {
+            responseMapping = TestServerConfiguration.responseMapping
+        } else {
+            responseMapping = nil
+        }
+
+        let config = try! AuthConfig(
+            baseURL: url,
+            endpoints: endpoints,
+            responseMapping: responseMapping
+        )
         AuthConfigurationManager.shared.updateConfig(config)
         AuthConfigurationManager.shared.updatePostLoginBehavior(postLoginBehavior)
     }
