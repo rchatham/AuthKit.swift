@@ -43,7 +43,7 @@ public class AuthClient: AuthClientProtocol {
             throw AuthError.invalidURL
         }
 
-        let body = try JSONEncoder().encode(credentials)
+        let body = try config.requestBodies.loginBody(credentials)
         return try await requestToken(url: url, body: body)
     }
 
@@ -101,7 +101,7 @@ public class AuthClient: AuthClientProtocol {
         let _: EmptyResponse = try await networkClient.request(
             url: url,
             method: .POST,
-            headers: headers,
+            headers: config.headers(headers),
             body: nil
         )
     }
@@ -119,7 +119,7 @@ public class AuthClient: AuthClientProtocol {
             let response: ValidationResponse = try await networkClient.request(
                 url: url,
                 method: .GET,
-                headers: headers,
+                headers: config.headers(headers),
                 body: nil
             )
             if let valid = response.valid {
@@ -146,7 +146,7 @@ public class AuthClient: AuthClientProtocol {
         let response: UserProfile = try await networkClient.request(
             url: url,
             method: .GET,
-            headers: headers,
+            headers: config.headers(headers),
             body: nil
         )
         
@@ -161,10 +161,10 @@ public class AuthClient: AuthClientProtocol {
         let headers = ["Authorization": token.authorizationHeader]
 
         guard let mapping = config.responseMapping?.userProfile else {
-            return try await networkClient.request(url: url, method: .GET, headers: headers, body: nil)
+            return try await networkClient.request(url: url, method: .GET, headers: config.headers(headers), body: nil)
         }
 
-        let json: JSONValue = try await networkClient.request(url: url, method: .GET, headers: headers, body: nil)
+        let json: JSONValue = try await networkClient.request(url: url, method: .GET, headers: config.headers(headers), body: nil)
         guard let object = json.foundationObject else {
             throw AuthError.decodingError(MappedResponseError.notAnObject)
         }
@@ -184,7 +184,7 @@ public class AuthClient: AuthClientProtocol {
         let response: UserListResponse = try await networkClient.request(
             url: url,
             method: .GET,
-            headers: headers,
+            headers: config.headers(headers),
             body: nil
         )
 
@@ -208,7 +208,7 @@ public class AuthClient: AuthClientProtocol {
         let response: VerifyEmailResponse = try await networkClient.request(
             url: url,
             method: .POST,
-            headers: nil,
+            headers: config.headers(),
             body: body
         )
 
@@ -230,7 +230,7 @@ public class AuthClient: AuthClientProtocol {
         let response: ResendVerificationResponse = try await networkClient.request(
             url: url,
             method: .POST,
-            headers: nil,
+            headers: config.headers(),
             body: body
         )
 
@@ -254,7 +254,7 @@ public class AuthClient: AuthClientProtocol {
         let response: ForgotPasswordResponse = try await networkClient.request(
             url: url,
             method: .POST,
-            headers: nil,
+            headers: config.headers(),
             body: body
         )
 
@@ -275,7 +275,7 @@ public class AuthClient: AuthClientProtocol {
         let response: ResetPasswordResponse = try await networkClient.request(
             url: url,
             method: .POST,
-            headers: nil,
+            headers: config.headers(),
             body: body
         )
 
@@ -298,7 +298,7 @@ public class AuthClient: AuthClientProtocol {
         let response: ChangePasswordResponse = try await networkClient.request(
             url: url,
             method: .POST,
-            headers: headers,
+            headers: config.headers(headers),
             body: body
         )
 
@@ -343,7 +343,7 @@ extension AuthClient {
         let json: JSONValue = try await networkClient.request(
             url: url,
             method: method,
-            headers: nil,
+            headers: config.headers(),
             body: body
         )
         guard let object = json.foundationObject else {
