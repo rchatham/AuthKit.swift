@@ -1,0 +1,48 @@
+# syntax=docker/dockerfile:1.4
+# Dockerfile for running AuthKit.swift tests on Linux
+# Usage: DOCKER_BUILDKIT=1 docker compose -f docker-compose.test.yml up --build
+
+FROM swift:6.0-jammy AS base
+
+WORKDIR /app
+
+# Install dependencies in single layer with cache cleanup
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && apt-get install -y \
+    libsqlite3-dev \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# ============================================
+# Dependency Resolution Stage
+# ============================================
+FROM base AS dependencies
+
+# Copy package manifests first for dependency caching
+# Use Linux-specific Package.swift that excludes AuthKitUI (SwiftUI not available on Linux)
+COPY Package.linux.swift Package.swift
+COPY Package.resolved* ./
+COPY Server/Package.swift Server/Package.resolved* ./Server/
+
+# Resolve dependencies with BuildKit cache mount for SPM packages
+# This dramatically speeds up rebuilds by caching downloaded dependencies
+RUN --mount=type=cache,target=/root/.cache/org.swift.swiftpm,sharing=locked \
+    swift package resolve && \
+    cd Server && swift package resolve
+
+# ============================================
+# Test Stage
+# ============================================
+FROM dependencies AS test
+
+# Copy source code (excluding AuthKitUI which requires SwiftUI/Apple platforms)
+COPY Sources/AuthKit/ Sources/AuthKit/
+COPY Tests/ Tests/
+COPY Server/Sources/ Server/Sources/
+COPY Server/Tests/ Server/Tests/
+COPY Server/Resources/ Server/Resources/
+
+# Default command: run all tests in parallel
+# Note: AuthKitUI is excluded as it requires SwiftUI (Apple platforms only)
+CMD ["sh", "-c", "echo '=== Running AuthKit Client Tests ===' && swift test --filter AuthKitTests --parallel && echo '=== Running Server Tests ===' && cd Server && swift test --parallel"]

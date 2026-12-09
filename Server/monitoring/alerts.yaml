@@ -1,0 +1,209 @@
+# AuthKit Server Prometheus Alert Rules
+# =====================================
+#
+# This file defines alerting rules for monitoring the AuthKit authentication server.
+# Import into Prometheus/Alertmanager or compatible monitoring systems.
+#
+# To use with Prometheus:
+# 1. Copy this file to your Prometheus rules directory
+# 2. Add to prometheus.yml:
+#    rule_files:
+#      - "authkit-alerts.yaml"
+# 3. Configure Alertmanager receivers for notifications
+
+groups:
+  - name: authkit.rules
+    rules:
+      # ============================================
+      # High Severity - Immediate Action Required
+      # ============================================
+
+      - alert: AuthKitServerDown
+        expr: up{job="authkit"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: authkit
+        annotations:
+          summary: "AuthKit server is down"
+          description: "AuthKit server {{ $labels.instance }} has been unreachable for more than 1 minute."
+          runbook_url: "https://docs.example.com/runbooks/authkit-server-down"
+
+      - alert: AuthKitHighErrorRate
+        expr: |
+          (
+            sum(rate(authkit_requests_total{status=~"5.."}[5m])) by (instance)
+            /
+            sum(rate(authkit_requests_total[5m])) by (instance)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          service: authkit
+        annotations:
+          summary: "High error rate detected"
+          description: "AuthKit server {{ $labels.instance }} is returning >5% 5xx errors. Current rate: {{ $value | humanizePercentage }}"
+          runbook_url: "https://docs.example.com/runbooks/authkit-high-error-rate"
+
+      - alert: AuthKitDatabaseDown
+        expr: authkit_health_database_status == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: authkit
+        annotations:
+          summary: "Database connection failed"
+          description: "AuthKit server {{ $labels.instance }} cannot connect to the database."
+          runbook_url: "https://docs.example.com/runbooks/authkit-database-down"
+
+      # ============================================
+      # Medium Severity - Investigation Required
+      # ============================================
+
+      - alert: AuthKitRedisDown
+        expr: authkit_health_redis_status == 0 and authkit_config_redis_enabled == 1
+        for: 2m
+        labels:
+          severity: warning
+          service: authkit
+        annotations:
+          summary: "Redis connection failed"
+          description: "AuthKit server {{ $labels.instance }} cannot connect to Redis. Rate limiting will fall back to database."
+          runbook_url: "https://docs.example.com/runbooks/authkit-redis-down"
+
+      - alert: AuthKitHighLoginFailureRate
+        expr: |
+          (
+            rate(authkit_logins_total{result="failure"}[15m])
+            /
+            (rate(authkit_logins_total{result="failure"}[15m]) + rate(authkit_logins_total{result="success"}[15m]))
+          ) > 0.3
+        for: 5m
+        labels:
+          severity: warning
+          service: authkit
+        annotations:
+          summary: "High login failure rate"
+          description: "Login failure rate is {{ $value | humanizePercentage }}. This may indicate a brute-force attack or credential issues."
+          runbook_url: "https://docs.example.com/runbooks/authkit-login-failures"
+
+      - alert: AuthKitAccountLockoutSpike
+        expr: rate(authkit_account_lockouts_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: authkit
+        annotations:
+          summary: "Account lockout spike detected"
+          description: "Multiple accounts are being locked out. Current rate: {{ $value }} lockouts/second."
+          runbook_url: "https://docs.example.com/runbooks/authkit-lockout-spike"
+
+      - alert: AuthKitRateLimitSpike
+        expr: rate(authkit_rate_limit_hits_total[5m]) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: authkit
+        annotations:
+          summary: "Rate limiting spike detected"
+          description: "High rate of rate limit violations: {{ $value }} hits/second. Possible attack or misconfigured client."
+          runbook_url: "https://docs.example.com/runbooks/authkit-rate-limit-spike"
+
+      - alert: AuthKitSlowResponses
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(authkit_request_duration_seconds_bucket[5m])) by (le, instance)
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: authkit
+        annotations:
+          summary: "Slow API responses detected"
+          description: "95th percentile response time is {{ $value | humanizeDuration }}. This may indicate performance issues."
+          runbook_url: "https://docs.example.com/runbooks/authkit-slow-responses"
+
+      - alert: AuthKitHighMemoryUsage
+        expr: process_resident_memory_bytes{job="authkit"} > 500000000
+        for: 10m
+        labels:
+          severity: warning
+          service: authkit
+        annotations:
+          summary: "High memory usage"
+          description: "AuthKit server {{ $labels.instance }} is using {{ $value | humanize1024 }} of memory."
+          runbook_url: "https://docs.example.com/runbooks/authkit-high-memory"
+
+      # ============================================
+      # Low Severity - Awareness
+      # ============================================
+
+      - alert: AuthKitCertificateExpiringSoon
+        expr: (ssl_cert_not_after - time()) / 86400 < 14
+        for: 1h
+        labels:
+          severity: info
+          service: authkit
+        annotations:
+          summary: "SSL certificate expiring soon"
+          description: "SSL certificate for {{ $labels.cn }} expires in {{ $value | humanize }} days."
+          runbook_url: "https://docs.example.com/runbooks/authkit-cert-renewal"
+
+      - alert: AuthKitTokenBlacklistGrowing
+        expr: delta(authkit_token_blacklist_size[1h]) > 1000
+        for: 30m
+        labels:
+          severity: info
+          service: authkit
+        annotations:
+          summary: "Token blacklist growing rapidly"
+          description: "Token blacklist has grown by {{ $value }} entries in the last hour. This may indicate mass logout or security incident."
+          runbook_url: "https://docs.example.com/runbooks/authkit-blacklist-growth"
+
+      - alert: AuthKitNoTraffic
+        expr: sum(rate(authkit_requests_total[10m])) by (instance) == 0
+        for: 15m
+        labels:
+          severity: info
+          service: authkit
+        annotations:
+          summary: "No traffic to AuthKit server"
+          description: "AuthKit server {{ $labels.instance }} has received no requests in the last 15 minutes."
+
+      # ============================================
+      # SLO Alerts
+      # ============================================
+
+      - alert: AuthKitAvailabilitySLOBreach
+        expr: |
+          (
+            1 - (
+              sum(rate(authkit_requests_total{status=~"5.."}[1h])) by (instance)
+              /
+              sum(rate(authkit_requests_total[1h])) by (instance)
+            )
+          ) < 0.999
+        for: 10m
+        labels:
+          severity: critical
+          service: authkit
+          slo: availability
+        annotations:
+          summary: "SLO breach: Availability below 99.9%"
+          description: "AuthKit server {{ $labels.instance }} availability is {{ $value | humanizePercentage }} (target: 99.9%)."
+          runbook_url: "https://docs.example.com/runbooks/authkit-slo-breach"
+
+      - alert: AuthKitLatencySLOBreach
+        expr: |
+          histogram_quantile(0.99,
+            sum(rate(authkit_request_duration_seconds_bucket{endpoint="/auth/login"}[1h])) by (le, instance)
+          ) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          service: authkit
+          slo: latency
+        annotations:
+          summary: "SLO breach: Login latency above 500ms"
+          description: "99th percentile login latency is {{ $value | humanizeDuration }} (target: 500ms)."
+          runbook_url: "https://docs.example.com/runbooks/authkit-latency-slo"

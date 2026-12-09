@@ -1,0 +1,62 @@
+# Build artifacts
+.build/
+.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+Server/.build/
+Server/.swiftpm/
+*.swiftmodule
+*.swiftdoc
+
+# Environment and secrets
+.env
+.env.*
+
+# Logs and databases
+*.log
+*.db
+*.sqlite
+*.sqlite3
+db.sqlite
+
+# IDE and OS files
+.DS_Store
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Claude Code
+.claude/
+
+# Other projects (monorepo)
+business-agent/
+App/
+FinancialTracker/
+WhisperKit/
+auth-server-ruby/
+safari-extensions/
+ungrateful-rebellion-app/
+openai-realtime-agents/
+
+# Documentation
+README.md
+LICENSE
+docs/
+*.md
+
+# Docker (don't copy Docker files into Docker)
+Dockerfile*
+docker-compose*.yml
+
+# Node modules
+node_modules/

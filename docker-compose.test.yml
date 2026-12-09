@@ -1,0 +1,80 @@
+# Docker Compose for running AuthKit.swift tests on Linux
+# Usage: DOCKER_BUILDKIT=1 docker compose -f docker-compose.test.yml up --build
+#
+# Optimizations:
+# - BuildKit cache mounts for faster dependency resolution
+# - Reduced health check intervals for faster startup
+# - tmpfs for database and Redis (in-memory for speed)
+# - Parallel test execution
+
+services:
+  # Local Vapor authentication server for integration tests
+  auth-server:
+    build:
+      context: .
+      dockerfile: Server/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://authkit:authkit@db:5432/authkit_test
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: test-secret-key-for-docker-testing-minimum-32-chars
+      VAPOR_ENV: testing
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-server:
+        condition: service_healthy
+    environment:
+      # Database configuration for server tests
+      DATABASE_URL: postgres://authkit:authkit@db:5432/authkit_test
+      # Redis for rate limiting tests
+      REDIS_URL: redis://redis:6379
+      # JWT secret for tests
+      JWT_SECRET: test-secret-key-for-docker-testing-minimum-32-chars
+      # Disable production checks for testing
+      VAPOR_ENV: testing
+      # Point integration tests to local auth server
+      AUTH_SERVER_URL: http://auth-server:8080
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: authkit
+      POSTGRES_PASSWORD: authkit
+      POSTGRES_DB: authkit_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authkit -d authkit_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    tmpfs:
+      - /var/lib/postgresql/data  # Use tmpfs for faster tests
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    tmpfs:
+      - /data  # Use tmpfs for faster tests

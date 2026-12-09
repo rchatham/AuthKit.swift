@@ -1,0 +1,70 @@
+# ================================
+# Build image
+# ================================
+FROM swift:6.0-focal AS build
+
+# Install OS updates
+RUN export DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true \
+    && apt-get -q update \
+    && apt-get -q dist-upgrade -y \
+    && apt-get install -y libssl-dev libcurl4-openssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set up a build area - use AuthKit.swift as directory name to match package reference
+WORKDIR /build/AuthKit.swift
+
+# Copy the entire workspace (needed for local package dependencies)
+COPY . .
+
+# Resolve dependencies from Server directory
+WORKDIR /build/AuthKit.swift/Server
+RUN swift package resolve
+
+# Build only the server target (VaporClient depends on AuthKit which uses Combine, unavailable on Linux)
+RUN swift build -c release --static-swift-stdlib --product vapor-server
+
+# Switch to the staging area
+WORKDIR /staging
+
+# Copy main executable to staging area
+RUN cp "$(swift build --package-path /build/AuthKit.swift/Server -c release --show-bin-path)/vapor-server" ./
+
+# Copy any resources from the Public directory if it exists
+RUN [ -d /build/AuthKit.swift/Server/Public ] && { mv /build/AuthKit.swift/Server/Public ./Public && chmod -R a-w ./Public; } || true
+RUN [ -d /build/AuthKit.swift/Server/Resources ] && { mv /build/AuthKit.swift/Server/Resources ./Resources && chmod -R a-w ./Resources; } || true
+
+# ================================
+# Run image
+# ================================
+FROM ubuntu:focal
+
+# Install OS updates and dependencies
+RUN export DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true \
+    && apt-get -q update \
+    && apt-get -q dist-upgrade -y \
+    && apt-get -q install -y \
+      ca-certificates \
+      libcurl4 \
+      libssl1.1 \
+      libxml2 \
+      tzdata \
+    && rm -r /var/lib/apt/lists/*
+
+# Create a vapor user and group with /app as its home directory
+RUN useradd --user-group --create-home --system --skel /dev/null --home-dir /app vapor
+
+# Switch to the new home directory
+WORKDIR /app
+
+# Copy built executable and any staged resources from builder
+COPY --from=build --chown=vapor:vapor /staging /app
+
+# Ensure all further commands run as the vapor user
+USER vapor:vapor
+
+# Let Docker bind to port 8080
+EXPOSE 8080
+
+# Start the Vapor service when the image is run
+ENTRYPOINT ["./vapor-server"]
+CMD ["serve", "--env", "production", "--hostname", "0.0.0.0", "--port", "8080"]

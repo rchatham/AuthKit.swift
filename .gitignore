@@ -1,0 +1,47 @@
+# Xcode
+*.xcodeproj
+*.xcworkspace
+*.swiftpm
+.DS_Store
+build/
+DerivedData/
+
+# SPM
+.build/
+Packages/
+Package.resolved
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# User-specific files
+*.xcuserstate
+*.xcuserdatad
+xcuserdata/
+
+# Swift Package Manager
+/.build
+/Packages
+/*.xcodeproj
+Package.resolved
+
+# Local database
+db.sqlite
+
+# Claude Code user-specific files
+.claude/settings.local.json
+.claude/RALPH_PROMPT.md
+.claude/ralph-improvements.md
