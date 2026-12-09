@@ -2,6 +2,16 @@
 
 Notable changes to AuthKit.swift. Versions follow the repository's tags.
 
+## 0.3.1
+
+No API changes.
+
+### Added
+- The MIT `LICENSE` file the README already referred to.
+
+### Fixed
+- `AuthKit.version` and the server's reported version said `0.2.0`; they now match the release.
+
 ## 0.3.0
 
 Defaults are unchanged; the Ruby auth server preset is opt-in.
