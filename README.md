@@ -111,6 +111,9 @@ let customConfig = try AuthConfig(
 )
 
 let authClient = AuthClient(config: config)
+
+// The Ruby/Sinatra auth server (auth.reidchatham.com): OAuth 2.0 token endpoint
+let rubyConfig = try AuthConfig.rubyAuthServer()   // or .rubyAuthServer(baseURL: yourServerURL)
 ```
 
 ### State Management with AuthManager
@@ -285,6 +288,50 @@ let config = try AuthConfig(
 - Token Refresh: `/auth/refresh`
 - Logout: `/auth/logout`
 - Token Validation: `/auth/validate`
+
+#### Ruby/Sinatra Auth Server
+
+For the Ruby/Sinatra auth server (`auth-server`, deployed at `https://auth.reidchatham.com`):
+
+```swift
+let config = try AuthConfig.rubyAuthServer()  // defaults to https://auth.reidchatham.com
+let client = AuthClient(config: config)
+
+let token = try await client.login(credentials: AuthCredentials(username: "reid", password: password))
+let profile = try await client.getProfile(token: token)   // profile.isAdmin
+let refreshed = try await client.refreshToken(token)
+try await client.logout(token: refreshed)
+```
+
+The preset combines `AuthEndpoints.rubyAuthServer`, `AuthRequestBodyMapping.rubyAuthServer`,
+`TokenValidationRule.requiresValidField` and an `X-API-Version: 2` header:
+
+| Operation | Request |
+|---|---|
+| Login | `POST /oauth/token` `{"grant_type": "password", "username", "password"}` |
+| Refresh | `POST /oauth/token` `{"grant_type": "refresh_token", "refresh_token"}` |
+| Register | `POST /register` (answers with an OAuth 2.0 token response because of `X-API-Version: 2`) |
+| Validate | `GET /verify`, which must answer `{"valid": true}` |
+| Logout | `POST /logout` |
+| Profile | `GET /profile` → `{id, username, email, is_admin}` |
+| Admin users | `GET /admin/users` |
+| Email verification | `POST /verify_email`, `POST /resend_verification` |
+| Passwords | `POST /forgot_password`, `POST /reset_password` `{token, password}`, `POST /change_password` |
+
+The token endpoint answers bad credentials with `400 {"error": "invalid_grant"}`, which surfaces as
+`AuthError.serverError(400, body)`, not `.unauthorized`. `/logout` does not revoke the refresh token on
+the server.
+
+To send headers with every request to another server, pass `additionalHeaders` to `AuthConfig`:
+
+```swift
+let config = try AuthConfig(
+    baseURL: URL(string: "https://api.example.com")!,
+    additionalHeaders: ["X-API-Version": "2"]
+)
+```
+
+A header the request sets itself, such as `Authorization`, takes precedence.
 
 #### Custom Endpoints
 

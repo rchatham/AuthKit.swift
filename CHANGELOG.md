@@ -2,6 +2,13 @@
 
 Notable changes to AuthKit.swift. Versions follow the repository's tags.
 
+## Unreleased
+
+### Added
+- `AuthConfig.rubyAuthServer(baseURL:)`, `AuthEndpoints.rubyAuthServer` and `AuthRequestBodyMapping.rubyAuthServer` for the Ruby/Sinatra auth server: login and refresh use the `/oauth/token` password and refresh grants, validation uses `GET /verify`, and logout uses `/logout`.
+- `AuthConfig.additionalHeaders`, sent with every `AuthClient` request.
+- `AuthRequestBodyMapping.loginGrantType` and `refreshGrantType`.
+
 ## 0.2.0
 
 Auth hardening extracted from the Botsworth app. See [Upgrading to 0.2.0](MIGRATION_GUIDE.md#upgrading-to-020) for the behavior changes.

@@ -81,8 +81,10 @@ Fetched with `AuthClientProtocol.fetchUserProfile(token:)`. Decoding accepts cam
 ### Configuration
 
 - `LoginResponseMapping` and `TokenRefreshMapping` take ordered `*FallbackPaths` and a `scopePath`. `.tolerant` is the default when no mapping is configured.
-- `AuthConfig(requestBodies:)` takes an `AuthRequestBodyMapping`: `.authKit` (default) or `.vaporServer`.
-- `AuthEndpoints.vaporServer` holds the routes of the server in `Server/`.
+- `AuthConfig(requestBodies:)` takes an `AuthRequestBodyMapping`: `.authKit` (default), `.vaporServer` or `.rubyAuthServer`. `loginGrantType` and `refreshGrantType` add an OAuth 2.0 `grant_type` to the login and refresh bodies.
+- `AuthEndpoints.vaporServer` holds the routes of the server in `Server/`; `AuthEndpoints.rubyAuthServer` holds those of the Ruby/Sinatra auth server.
+- `AuthConfig(additionalHeaders:)` sends headers with every `AuthClient` request; a request's own headers take precedence.
+- `AuthConfig.rubyAuthServer(baseURL:)` configures the Ruby/Sinatra auth server: `/oauth/token` password and refresh grants, `GET /verify`, `X-API-Version: 2`.
 
 ### Validation
 

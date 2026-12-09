@@ -39,19 +39,63 @@ public struct AuthConfig: Sendable {
     /// Defaults to ``TokenValidationRule/validUnlessDenied``.
     public let tokenValidation: TokenValidationRule
 
+    /// Headers `AuthClient` sends with every request to the auth server.
+    ///
+    /// Use them for server-wide requirements such as an API version header. A
+    /// header the request sets itself, such as `Authorization`, takes precedence.
+    /// Defaults to none.
+    public let additionalHeaders: [String: String]
+
     public init(
         baseURL: URL,
         endpoints: AuthEndpoints = .default,
         responseMapping: ResponseMappingConfiguration? = nil,
         requestBodies: AuthRequestBodyMapping = .authKit,
-        tokenValidation: TokenValidationRule = .validUnlessDenied
+        tokenValidation: TokenValidationRule = .validUnlessDenied,
+        additionalHeaders: [String: String] = [:]
     ) throws {
         self.baseURL = baseURL
         self.endpoints = endpoints
         self.responseMapping = responseMapping
         self.requestBodies = requestBodies
         self.tokenValidation = tokenValidation
+        self.additionalHeaders = additionalHeaders
         try validate()
+    }
+
+    /// A configuration for the Ruby/Sinatra auth server (`auth-server`), such as
+    /// the one at `https://auth.reidchatham.com`.
+    ///
+    /// - Login and refresh post to `/oauth/token` with `grant_type` `password`
+    ///   and `refresh_token`, and read the OAuth 2.0 token response.
+    /// - Every request sends `X-API-Version: 2`, so registration also answers
+    ///   with an OAuth 2.0 token response that includes a refresh token.
+    /// - Validation uses `GET /verify`, which must answer `{"valid": true}`.
+    /// - Logout, profile, admin, email verification and password routes use the
+    ///   server's paths. See ``AuthEndpoints/rubyAuthServer``.
+    public static func rubyAuthServer(
+        baseURL: URL = URL(string: "https://auth.reidchatham.com")!
+    ) throws -> AuthConfig {
+        try AuthConfig(
+            baseURL: baseURL,
+            endpoints: .rubyAuthServer,
+            requestBodies: .rubyAuthServer,
+            tokenValidation: .requiresValidField,
+            additionalHeaders: ["X-API-Version": "2"]
+        )
+    }
+
+    /// Merges ``additionalHeaders`` under a request's own headers.
+    func headers(_ requestHeaders: [String: String]? = nil) -> [String: String]? {
+        guard !additionalHeaders.isEmpty else { return requestHeaders }
+        var merged = additionalHeaders
+        for (name, value) in requestHeaders ?? [:] {
+            // HTTP header names are case-insensitive: drop any configured
+            // spelling of a header the request sets itself.
+            merged = merged.filter { $0.key.caseInsensitiveCompare(name) != .orderedSame }
+            merged[name] = value
+        }
+        return merged
     }
 
     /// Get the full URL for a given endpoint
@@ -208,6 +252,26 @@ public struct AuthEndpoints: Equatable, Sendable {
         forgotPassword: "/auth/forgot-password",
         resetPassword: "/auth/reset-password",
         changePassword: "/change-password"
+    )
+
+    /// The routes of the Ruby/Sinatra auth server (`auth-server`).
+    ///
+    /// Login and refresh share the OAuth 2.0 token endpoint, `/oauth/token`; the
+    /// request body's `grant_type` tells them apart (see
+    /// ``AuthRequestBodyMapping/rubyAuthServer``). Validation uses `GET /verify`.
+    public static let rubyAuthServer = AuthEndpoints(
+        login: "/oauth/token",
+        register: "/register",
+        refresh: "/oauth/token",
+        logout: "/logout",
+        validate: "/verify",
+        profile: "/profile",
+        adminUsers: "/admin/users",
+        verifyEmail: "/verify_email",
+        resendVerification: "/resend_verification",
+        forgotPassword: "/forgot_password",
+        resetPassword: "/reset_password",
+        changePassword: "/change_password"
     )
 
     public static let `default` = AuthEndpoints(
