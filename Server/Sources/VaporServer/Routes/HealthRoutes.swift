@@ -293,7 +293,7 @@ struct DatabaseConnectionStats: Content {
 // MARK: - App Version
 
 enum AppVersion {
-    static let current = "0.2.0"
+    static let current = "0.3.1"
 }
 
 // Note: RedisRateLimiterKey is defined in Services/RedisRateLimiter.swift

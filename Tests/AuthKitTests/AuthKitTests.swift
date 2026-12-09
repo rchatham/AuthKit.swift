@@ -4,7 +4,7 @@ import XCTest
 final class AuthKitTests: XCTestCase {
     func testVersion() throws {
         let authKit = AuthKit.shared
-        XCTAssertEqual(authKit.version(), "0.2.0")
+        XCTAssertEqual(authKit.version(), "0.3.1")
         XCTAssertEqual(AuthKit.version, authKit.version())
     }
     
