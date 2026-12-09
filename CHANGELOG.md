@@ -2,12 +2,22 @@
 
 Notable changes to AuthKit.swift. Versions follow the repository's tags.
 
-## Unreleased
+## 0.3.0
+
+Defaults are unchanged; the Ruby auth server preset is opt-in.
 
 ### Added
 - `AuthConfig.rubyAuthServer(baseURL:)`, `AuthEndpoints.rubyAuthServer` and `AuthRequestBodyMapping.rubyAuthServer` for the Ruby/Sinatra auth server: login and refresh use the `/oauth/token` password and refresh grants, validation uses `GET /verify`, and logout uses `/logout`.
 - `AuthConfig.additionalHeaders`, sent with every `AuthClient` request.
 - `AuthRequestBodyMapping.loginGrantType` and `refreshGrantType`.
+
+## 0.2.1
+
+No library source changes.
+
+### Fixed
+- The test server configuration, the live-server test suites, the example apps and the docs use the `https://auth.reidchatham.com` root as the base URL instead of `/api`, which the server doesn't have.
+- The example app keeps the test server's response mapping.
 
 ## 0.2.0
 
